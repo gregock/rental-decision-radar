@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual env
+.venv/
+env/
+
+# Database
+*.db
+*.db-*
+data/
+
+# OS
+.DS_Store
+
+# Streamlit cache
+.streamlit/
+
+# Misc
+*.log
+data/exports/
+imports/
+launchd/
+skills/
+AGENTS.md
+GEMINI.md
+repomix-*.txt
+repomix-*.xml
+shortlist/
+shortlist.json
+shortlist.html
+
+.env
+.env.local

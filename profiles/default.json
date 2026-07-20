@@ -1,0 +1,38 @@
+{
+  "profile_id": "default",
+  "notification": {
+    "allowed_housing_types": ["apartment", "room", "house", "townhouse"],
+    "max_price": 15000,
+    "max_move_in": 80000,
+    "min_score": 0,
+    "min_sqm": 15,
+    "include_student_only": true,
+    "area_preferences": {
+      "mode": "any",
+      "include": [],
+      "exclude": []
+    },
+    "room_preferences": {
+      "mode": "any",
+      "allowed": []
+    },
+    "available_from": {
+      "mode": "any",
+      "max_days_ahead": null
+    },
+    "preferences": {
+      "balcony": "any",
+      "dishwasher": "any",
+      "elevator": "any",
+      "parking": "any",
+      "pets_allowed": "any",
+      "furnished": "any",
+      "washing_machine": "any",
+      "dryer": "any",
+      "charging_station": "any"
+    },
+    "floor_preferences": {
+      "allowed_bands": []
+    }
+  }
+}
