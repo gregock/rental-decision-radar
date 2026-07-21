@@ -1,14 +1,21 @@
+from __future__ import annotations
+
 from typing import List, Dict, Any
 import json
 import sys
 import argparse
 import sqlite3
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
 
 from scripts.db import get_connection
 
-def get_top_listings(limit: int = 15) -> List[Dict[str, Any]]:
+def get_top_listings(limit: int = 15, db_path: str | Path | None = None) -> List[Dict[str, Any]]:
     """Fetch top candidates for notification based on specific selection rules."""
-    conn = get_connection()
+    conn = get_connection() if db_path is None else sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
 
@@ -48,9 +55,10 @@ def get_top_listings(limit: int = 15) -> List[Dict[str, Any]]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=10)
+    parser.add_argument("--db-path", type=str, default=None)
     args = parser.parse_args()
 
-    top = get_top_listings(limit=args.limit)
+    top = get_top_listings(limit=args.limit, db_path=args.db_path)
 
     # ensure pure JSON output to stdout (no logs)
     json.dump(top, sys.stdout, ensure_ascii=False)

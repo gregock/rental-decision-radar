@@ -1,54 +1,161 @@
 # Rental Decision Radar
 
-Public-safe portfolio edition of a local-first rental decision-support radar.
+Rental Decision Radar is a public portfolio edition of a local-first decision-support system for screening rental opportunities when listings move quickly, data is incomplete, and human review still matters.
 
-This project models the workflow behind finding, scoring, and reviewing housing opportunities when listings move quickly and decisions need to be made with incomplete information.
+This repository demonstrates the implementation mechanics rather than a live service: ingestion boundaries, SQLite-backed state, parsing, deterministic scoring, profile-aware filtering, queue processing, audit utilities, and an offline demo that exercises the real path end to end.
 
-The original private system was built for local Copenhagen rental search. This public edition removes real listings, tokens, databases, operational logs, and machine-specific runtime files while preserving the system design patterns that matter for review.
+## Problem
 
-## What It Shows
+Rental search is operationally noisy:
 
-- Queue-based ingestion from candidate listing URLs
-- SQLite-backed state for listings, queue rows, reviewer profiles, and notification decisions
-- Deterministic scoring with explainable ranking
-- Notification boundary modeled without a live messaging provider
-- Human review before real-world contact decisions
-- Audit scripts and regression tests
+- listings appear and disappear quickly;
+- listing quality varies;
+- important details are buried in semi-structured text;
+- decisions need to be made consistently under time pressure;
+- contact decisions should remain auditable and human-reviewed.
 
-## System Shape
+This project models that workflow as a durable local system instead of an ad hoc spreadsheet or a fragile browser-only process.
+
+## What This Repository Implements
+
+- URL queueing for candidate listings
+- parsing of synthetic listing text into structured fields
+- SQLite persistence for listings and queue state
+- deterministic scoring with explainable components
+- profile-aware matching and notification selection rules
+- audit and integrity utilities for public-safe validation
+- a deterministic offline demo using synthetic data only
+
+## End-to-End Workflow
 
 ```text
-source adapter -> queue -> parse -> score -> match -> notification boundary -> review
+source adapter -> ingest queue -> parse -> persist -> score -> match -> review/output
 ```
 
-The system is intentionally local-first. A database stores durable state, workers process small units of work, and notification logic sits downstream from scoring so alert delivery does not control ingestion.
+Component summary:
 
-## Public-Safety Boundary
+- `scripts/source_adapter.py`
+  Public boundary for live sources. Live discovery and fetch are intentionally omitted.
+- `scripts/ingest.py`
+  Converts listing text into persisted listings.
+- `scripts/parser.py`
+  Extracts structured rental fields from semi-structured text.
+- `scripts/db.py`
+  Defines SQLite schema creation and persistence helpers.
+- `scripts/rank.py`
+  Applies deterministic, explainable scoring.
+- `scripts/subscriber_matcher.py`
+  Applies review profile rules after scoring.
+- `scripts/tools/export_top_listings.py`
+  Produces review-ready listing output.
+- `scripts/demo_offline.py`
+  Runs the public deterministic offline workflow.
+- `scripts/check.py`
+  Canonical full validation command for contributors and CI.
 
-This repository excludes:
+## Scoring, State, and Auditability
 
-- real listing databases
-- imported listing text from live services
-- live source adapters
-- live messaging adapters
-- local launch agents and absolute machine paths
-- production logs, backups, and incident artifacts
-- private reviewer or profile data
+Scoring is deterministic and explainable. The score is built from labeled contributions such as area quality, monthly cost, move-in price, lease duration, and amenity signals. The code favors stable rule-based decisions over opaque model output.
 
-Tests and examples should use synthetic or anonymized data only.
+State is durable in SQLite. Queue rows and listings are stored separately so ingestion, parsing, and review can fail independently without losing operational traceability.
 
-## Core Modules
+Human review remains downstream from scoring. This repository models recommendation and selection, not autonomous outreach.
 
-- `scripts/db.py` defines the SQLite persistence layer.
-- `scripts/process_queue.py` processes pending ingestion rows.
-- `scripts/source_adapter.py` defines the public placeholder boundary for live listing sources.
-- `scripts/parser.py` extracts structured fields from listing text.
-- `scripts/rank.py` scores listings and explains score components.
-- `scripts/subscriber_matcher.py` applies profile-aware matching.
-- `scripts/tools/` contains audit and health-check utilities.
+## Public / Private Boundary
 
-## Status
+This public edition intentionally excludes:
 
-Portfolio edition in progress.
+- live listing-source adapters
+- live messaging or notification providers
+- private runtime databases
+- user-specific generated runtime profiles
+- imported real listing text
+- logs, backups, browser artifacts, and machine-specific runtime files
 
-The goal is to make the architecture and tradeoffs readable without exposing private operational data.
+Retained checked-in profiles in [profiles/](/Users/gregorioescola/code/rental-decision-radar/profiles) are synthetic example configurations for validation and demonstration only.
+
+## Installation
+
+Supported Python: `3.10+`
+
+From the repository root:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+```
+
+## Offline Demo
+
+Run:
+
+```bash
+python -m scripts.demo_offline
+```
+
+What it does:
+
+- creates a temporary runtime directory and SQLite database;
+- ingests synthetic rental listings;
+- parses and persists them;
+- computes deterministic scores;
+- runs the real review/output selection path;
+- exits non-zero if the expected scored candidate is not produced.
+
+Example output:
+
+```text
+Offline demo: ok
+Temporary DB: /tmp/rdr-demo-.../demo.db
+Processed cases: 90001, 90002
+Stored listings: 2
+Top review candidate: 90001 | score=44 | area=valby | total_monthly=9000 DKK | sqm=45 m2
+```
+
+## Full Validation
+
+Canonical command:
+
+```bash
+python -m scripts.check
+```
+
+It runs:
+
+- the full pytest suite;
+- the deterministic offline demo;
+- clean SQLite initialization in a temporary location;
+- SQLite integrity validation;
+- a public-boundary check that rejects tracked runtime databases and tracked user-specific runtime profiles.
+
+## Command Conventions
+
+This repository standardizes public documentation on module-style execution from the repository root:
+
+```bash
+python -m scripts.demo_offline
+python -m scripts.check
+python -m scripts.init_db
+python -m scripts.tools.export_top_listings --limit 5
+python -m scripts.tools.audit_profile_consistency
+```
+
+The export tool also works directly as:
+
+```bash
+python scripts/tools/export_top_listings.py --limit 5
+```
+
+## My Role
+
+I designed and built the workflow, persistent state model, parser, deterministic scoring logic, review path, tests, and operational validation approach represented in this repository.
+
+## AI-Assisted Development
+
+I use AI as a development tool for architecture exploration, implementation acceleration, debugging, testing, documentation, and iteration. I remain responsible for the requirements, system design, public-safety boundaries, validation strategy, and accepting or rejecting generated changes.
+
+## Omitted From The Public Edition
+
+The public edition is intentionally not a live rental-search product. It does not include the source-specific acquisition code, private runtime state, or any production contact flow. The portfolio value here is the stateful decision-support system design and its validation discipline.

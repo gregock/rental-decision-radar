@@ -1,34 +1,41 @@
 # Publication Review
 
-This repo is a public-safe duplication of the private `housing-tracker` source. It is not ready to push until this checklist passes.
+This repository is the public portfolio edition of Rental Decision Radar.
 
-## Already removed
+## Public Boundary
 
-- `.env`
-- `data/`
-- real SQLite databases and exports
-- imported live listing text
-- local scheduler plists with absolute paths
-- agent/operator instruction files
-- private runtime incident docs
-- local beta/runbook docs
-- machine-specific paths found during initial review
+Excluded from the repository:
 
-## Still needs review
+- live listing-source implementations
+- live messaging integrations
+- runtime SQLite databases
+- user-generated runtime profile files
+- imported real listing text
+- logs, backups, browser artifacts, and local machine state
 
-- Add synthetic fixtures for parser and scoring examples.
-- Run the full test suite in the copied repo.
-- Confirm no real listing text, private subscriber data, local usernames, or machine paths remain.
-- Initialize git only after the file list and public framing are accepted.
+Retained in the repository:
 
-## Suggested public positioning
+- synthetic example profiles in `profiles/`
+- public-safe tests
+- public-safe architecture and validation scripts
 
-Use this as a portfolio case study for:
+## Public Validation Expectations
 
-- local-first stateful systems
-- decision-support scoring
-- queue-based ingestion
-- notification boundaries
-- audit-friendly operational tooling
+The repository should be presentable when all of the following are true:
 
-Avoid presenting it as a live service or a direct copy of the private runtime.
+- `python -m pip install -e ".[dev]"` succeeds from a clean checkout
+- `python -m scripts.demo_offline` succeeds offline
+- `python -m scripts.check` succeeds
+- no tracked `*.db`, `*.sqlite`, `*.sqlite3`, or `data/profiles/user_*.json` files exist
+- README claims match the actual implementation and commands
+
+## Positioning
+
+Present this as a selected implementation of:
+
+- local-first stateful workflow design
+- deterministic decision-support scoring
+- queue-backed ingestion and review
+- SQLite durability and operational validation
+
+Avoid presenting it as a hosted service or as a direct public mirror of a private runtime.

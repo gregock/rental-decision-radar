@@ -104,3 +104,43 @@ def test_audit_profile_consistency_detects_drift(tmp_path, monkeypatch, capsys):
 
     assert code == 1
     assert "onboarding_file_mismatch" in output
+
+
+def test_audit_profile_consistency_skips_missing_subscribers_table(tmp_path, monkeypatch, capsys):
+    db_path = tmp_path / "public.db"
+    profiles_dir = tmp_path / "profiles"
+    conn = sqlite3.connect(db_path)
+    ensure_onboarding_schema(conn)
+    conn.commit()
+    conn.close()
+
+    _write_profile(profiles_dir / "baseline.json", {
+        "profile_id": "baseline",
+        "notification": {
+            "allowed_housing_types": ["apartment"],
+            "max_price": 12000,
+            "max_move_in": 60000,
+            "min_score": 1,
+            "min_sqm": 20,
+            "include_student_only": False,
+        },
+        "preferences": {
+            "areas": {"include": [], "exclude": []},
+            "amenities": {},
+            "floor": [],
+            "rooms": {"min": None, "max": None},
+            "availability": "any",
+            "lease": {"min": None, "max": None, "unlimited": False},
+        },
+    })
+
+    monkeypatch.setattr(audit, "DB_PATH", db_path)
+    monkeypatch.setattr(sys, "argv", ["audit_profile_consistency", "--db-path", str(db_path), "--profiles-dir", str(profiles_dir)])
+
+    code = audit.main()
+    output = capsys.readouterr().out
+
+    assert code == 0
+    assert "subscribers=skipped|missing_subscribers_table" in output
+    assert "profile=baseline|" in output
+    assert "issues=none" in output

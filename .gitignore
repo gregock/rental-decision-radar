@@ -2,15 +2,24 @@
 __pycache__/
 *.pyc
 *.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Virtual env
 .venv/
 env/
+.venv*/
 
 # Database
 *.db
 *.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
 data/
+*.db-shm
+*.db-wal
 
 # OS
 .DS_Store
@@ -20,6 +29,11 @@ data/
 
 # Misc
 *.log
+*.out
+*.tmp
+playwright-report/
+test-results/
+browser-artifacts/
 data/exports/
 imports/
 launchd/
@@ -34,3 +48,4 @@ shortlist.html
 
 .env
 .env.local
+data/profiles/user_*.json
