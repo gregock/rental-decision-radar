@@ -82,6 +82,8 @@ def main() -> int:
 
     print("check: public boundary")
     _assert_public_boundary()
+    print("check: public docs")
+    _run([sys.executable, "-m", "scripts.validate_public_docs"])
     print("check: ok")
     return 0
 

@@ -72,7 +72,7 @@ This public edition intentionally excludes:
 - imported real listing text
 - logs, backups, browser artifacts, and machine-specific runtime files
 
-Retained checked-in profiles in [profiles/](/Users/gregorioescola/code/rental-decision-radar/profiles) are synthetic example configurations for validation and demonstration only.
+Retained checked-in profiles in [profiles/](profiles/) are synthetic example configurations for validation and demonstration only.
 
 ## Installation
 
@@ -129,6 +129,7 @@ It runs:
 - clean SQLite initialization in a temporary location;
 - SQLite integrity validation;
 - a public-boundary check that rejects tracked runtime databases and tracked user-specific runtime profiles.
+- portable, resolvable internal Markdown link validation for tracked documentation files.
 
 ## Command Conventions
 
