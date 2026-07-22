@@ -160,3 +160,7 @@ I use AI as a development tool for architecture exploration, implementation acce
 ## Omitted From The Public Edition
 
 The public edition is intentionally not a live rental-search product. It does not include the source-specific acquisition code, private runtime state, or any production contact flow. The portfolio value here is the stateful decision-support system design and its validation discipline.
+
+## License
+
+This repository is available for portfolio review and professional evaluation under the [Portfolio Evaluation License](LICENSE). It is not open source and may not be used in production, redistributed, or incorporated into another project without prior written permission.
